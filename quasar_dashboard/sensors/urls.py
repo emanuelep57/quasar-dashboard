@@ -18,4 +18,7 @@ urlpatterns = [
     # la pagina con utente e password MQTT, dopo Allocate
     re_path(r'^credentials/$', views.CredentialsView.as_view(),
             name='credentials'),
+    # la pagina delle richieste di un dispositivo
+    re_path(r'^(?P<device_id>[^/]+)/$', views.DetailView.as_view(),
+            name='detail'),
 ]

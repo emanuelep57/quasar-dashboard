@@ -94,3 +94,19 @@ class RegisterView(forms.ModalFormView):
     success_url = reverse_lazy('horizon:project:sensors:credentials')
     # testo del pulsante del form e titolo della finestra
     submit_label = page_title = "Register sensor"
+
+
+class DetailView(tables.DataTableView):
+    """La pagina delle richieste di accesso a un proprio dispositivo."""
+
+    table_class = sensors_tables.AccessTable
+    page_title = "Access requests"
+
+    def get_data(self):
+        """Le righe: GET /v1/devices/<id>/access."""
+        # kwargs = gli argomenti della URL, es. device_id
+        try:
+            return api.list_access(self.request, self.kwargs['device_id'])
+        except requests.RequestException:
+            messages.error(self.request, "Unable to retrieve access requests.")
+            return []

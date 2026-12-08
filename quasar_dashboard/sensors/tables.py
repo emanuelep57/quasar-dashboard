@@ -1,5 +1,6 @@
 """La tabella dei sensori: le colonne e i pulsanti del pannello."""
 
+from django.urls import reverse
 # reverse_lazy: dal nome di una regola di urls.py ricava l'indirizzo
 from django.urls import reverse_lazy
 
@@ -88,6 +89,39 @@ class Release(tables.BatchAction):
         api.release(request, device_id)
 
 
+# DeleteAction: una BatchAction rossa, per cancellare: al clic chiama delete()
+class DeleteSensor(tables.DeleteAction):
+    """Pulsante "Delete": il proprietario cancella il suo dispositivo."""
+
+    @staticmethod
+    def action_present(count: int) -> str:
+        return "Delete"
+
+    @staticmethod
+    def action_past(count: int) -> str:
+        return "Deleted"
+
+    def allowed(self, request, device: dict) -> bool:
+        """Il pulsante compare solo sui dispositivi del progetto collegato."""
+        return device['status'] == 'owner'
+
+    def delete(self, request, device_id: str):
+        """Il clic: DELETE /v1/devices/<id>, il certificato va nella CRL."""
+        api.delete_device(request, device_id)
+
+
+def detail_link(device: dict) -> str:
+    """
+    L'indirizzo della pagina delle richieste, solo per i propri dispositivi.
+
+    None = nessun link (le richieste le vede solo il proprietario)
+    """
+    if device['status'] != 'owner':
+        return None
+    # reverse: dal nome della regola e dall'id ricava l'indirizzo
+    return reverse('horizon:project:sensors:detail', args=[device['id']])
+
+
 # LinkAction: pulsante che apre un'altra pagina (qui il form)
 class RegisterSensor(tables.LinkAction):
     """Pulsante "Register sensor", sopra la tabella."""
@@ -111,7 +145,8 @@ class SensorsTable(tables.DataTable):
     # una colonna per ogni campo del dispositivo da mostrare.
     # il primo argomento e' il nome del campo nel dizionario,
     # verbose_name e' l'intestazione scritta sopra la colonna
-    name = tables.Column('name', verbose_name="Name")
+    # sui propri dispositivi il nome porta alla pagina delle richieste di accesso
+    name = tables.Column('name', verbose_name="Name", link=detail_link)
     # il progetto proprietario del dispositivo
     project_id = tables.Column('project_id', verbose_name="Owner")
     # lo stato del progetto collegato: owner, none, requested, approved o in_use
@@ -138,4 +173,68 @@ class SensorsTable(tables.DataTable):
         # i pulsanti sopra la tabella
         table_actions = (RegisterSensor,)
         # i pulsanti di ogni riga: Horizon mostra solo quelli con allowed() vero
-        row_actions = (RequestAccess, Allocate, Release)
+        row_actions = (RequestAccess, Allocate, Release, DeleteSensor)
+
+
+class Approve(tables.BatchAction):
+    """Pulsante "Approve": il proprietario approva la richiesta di un progetto."""
+
+    name = 'approve'
+
+    @staticmethod
+    def action_present(count: int) -> str:
+        return "Approve"
+
+    @staticmethod
+    def action_past(count: int) -> str:
+        return "Approved"
+
+    def allowed(self, request, access: dict) -> bool:
+        """Il pulsante compare solo sulle richieste non ancora approvate."""
+        return not access['approved']
+
+    def action(self, request, project_id: str):
+        """Il clic: PUT /v1/devices/<id>/access/<progetto>."""
+        # kwargs = i pezzi dell'indirizzo della pagina: qui l'id del dispositivo
+        api.approve(request, self.table.kwargs['device_id'], project_id)
+
+
+class RemoveAccess(tables.DeleteAction):
+    """Pulsante "Remove": rifiuta la richiesta o toglie l'accesso al progetto."""
+
+    name = 'remove'
+
+    @staticmethod
+    def action_present(count: int) -> str:
+        return "Remove"
+
+    @staticmethod
+    def action_past(count: int) -> str:
+        return "Removed"
+
+    def delete(self, request, project_id: str):
+        """Il clic: DELETE /v1/devices/<id>/access/<progetto>.
+
+        se il progetto stava usando il dispositivo, Quasar libera anche il posto
+        """
+        api.remove_access(request, self.table.kwargs['device_id'], project_id)
+
+
+class AccessTable(tables.DataTable):
+    """Le richieste di accesso a un dispositivo: una riga per progetto."""
+
+    project_id = tables.Column('project_id', verbose_name="Project")
+    approved = tables.Column('approved', verbose_name="Approved")
+
+    def get_object_id(self, access: dict) -> str:
+        """L'id di una riga: l'id del progetto che ha chiesto."""
+        return access['project_id']
+
+    def get_object_display(self, access: dict) -> str:
+        """Il nome della riga nei messaggi, es. "Approved: 7e10..."."""
+        return access['project_id']
+
+    class Meta:
+        name = 'access'
+        verbose_name = "Access requests"
+        row_actions = (Approve, RemoveAccess)

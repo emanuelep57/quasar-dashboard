@@ -67,3 +67,31 @@ def release(request, device_id: str):
     device_id: l'id del dispositivo, es. "3add71a3-..."
     """
     _call(request, 'DELETE', '/v1/devices/%s/allocation' % device_id)
+
+
+def delete_device(request, device_id: str):
+    """Il proprietario cancella il suo dispositivo (e ne revoca il certificato).
+
+    device_id: l'id del dispositivo, es. "3add71a3-..."
+    """
+    _call(request, 'DELETE', '/v1/devices/%s' % device_id)
+
+
+def list_access(request, device_id: str) -> list:
+    """Le richieste di accesso a un dispositivo, visibili solo al proprietario.
+
+    restituisce es. [{"project_id": "7e10...", "approved": false}, ...]
+    """
+    return _call(request, 'GET',
+                 '/v1/devices/%s/access' % device_id).json()['access']
+
+
+def approve(request, device_id: str, project_id: str):
+    """Il proprietario approva la richiesta di un progetto."""
+    _call(request, 'PUT', '/v1/devices/%s/access/%s' % (device_id, project_id))
+
+
+def remove_access(request, device_id: str, project_id: str):
+    """Il proprietario rifiuta la richiesta o toglie l'accesso a un progetto."""
+    _call(request, 'DELETE',
+          '/v1/devices/%s/access/%s' % (device_id, project_id))
