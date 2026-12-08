@@ -1,13 +1,16 @@
 """Le pagine del pannello "Sensors"."""
 
 from django import shortcuts
+from django.urls import reverse_lazy
 import requests
+from horizon import forms
 from horizon import messages
 from horizon import tables
 # views: le pagine di Horizon con menu e intestazione
 from horizon import views
 
 from quasar_dashboard import api
+from quasar_dashboard.sensors import forms as sensors_forms
 # importato come sensors_tables perche' tables e' gia' il modulo di Horizon
 from quasar_dashboard.sensors import tables as sensors_tables
 
@@ -71,3 +74,23 @@ class CredentialsView(views.HorizonTemplateView):
         # get_context_data: i valori che il template puo' usare 
         return self.render_to_response(
             self.get_context_data(credentials=credentials, **kwargs))
+
+
+class RegisterView(forms.ModalFormView):
+    """La finestra con il form di registrazione.
+
+    eredita da ModalFormView di Horizon, che mostra il form, chiama handle()
+    e, se va bene, porta a success_url
+    """
+
+    form_class = sensors_forms.RegisterSensor
+    # il form si apre solo nella finestra sopra la tabella: un solo template.
+    # ajax_template_name = quello per la finestra (altrimenti Horizon
+    # cercherebbe _register.html)
+    template_name = ajax_template_name = 'project/sensors/register.html'
+    # dove il form manda i campi: questa stessa pagina
+    submit_url = reverse_lazy('horizon:project:sensors:register')
+    # dopo la registrazione: la pagina con certificati e credenziali
+    success_url = reverse_lazy('horizon:project:sensors:credentials')
+    # testo del pulsante del form e titolo della finestra
+    submit_label = page_title = "Register sensor"

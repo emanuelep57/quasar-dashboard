@@ -88,6 +88,19 @@ class Release(tables.BatchAction):
         api.release(request, device_id)
 
 
+# LinkAction: pulsante che apre un'altra pagina (qui il form)
+class RegisterSensor(tables.LinkAction):
+    """Pulsante "Register sensor", sopra la tabella."""
+
+    name = 'register'
+    verbose_name = "Register sensor"
+    # la regola register di urls.py
+    url = 'horizon:project:sensors:register'
+    # ajax-modal: apre il form in una finestra sopra la tabella
+    classes = ("ajax-modal",)
+    icon = "plus"
+
+
 class SensorsTable(tables.DataTable):
     """Una riga per ogni dispositivo restituito da GET /v1/devices.
 
@@ -122,5 +135,7 @@ class SensorsTable(tables.DataTable):
         name = 'sensors'
         # titolo della tabella
         verbose_name = "Sensors"
+        # i pulsanti sopra la tabella
+        table_actions = (RegisterSensor,)
         # i pulsanti di ogni riga: Horizon mostra solo quelli con allowed() vero
         row_actions = (RequestAccess, Allocate, Release)

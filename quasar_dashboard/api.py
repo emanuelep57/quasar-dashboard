@@ -6,12 +6,13 @@ import requests
 from openstack_dashboard.api import base
 
 
-def _call(request, method: str, path: str) -> requests.Response:
+def _call(request, method: str, path: str, body: dict = None) -> requests.Response:
     """Chiama quasar-api con il token dell'utente collegato a Horizon.
 
     request: la richiesta di Django, con l'utente collegato e il suo token
     method: il metodo HTTP, es. 'GET', 'POST', 'DELETE'
     path: la chiamata, es. '/v1/devices'
+    body: il corpo JSON della richiesta, solo per la registrazione
     """
     # url_for cerca nel catalogo Keystone il servizio di tipo sensor e da'
     # il suo indirizzo (es. http://192.168.122.38/quasar), poi si attacca la chiamata
@@ -19,10 +20,20 @@ def _call(request, method: str, path: str) -> requests.Response:
     # il token dell'utente collegato: Quasar vede il suo progetto e i suoi ruoli
     headers = {'X-Auth-Token': request.user.token.id}
 
-    resp = requests.request(method, url, headers=headers)
+    resp = requests.request(method, url, headers=headers, json=body)
     # se Quasar risponde con un errore (es. 401, 403) la funzione si ferma qui
     resp.raise_for_status()
     return resp
+
+
+def register_device(request, device: dict) -> dict:
+    """Il progetto collegato registra un dispositivo e ne diventa proprietario.
+
+    device: i campi del form, es. {"name": "esp32-aula3", "type": "DHT11",
+    "location": "aula3", "capacity": 2, "csr": "-----BEGIN CERTIFICATE REQUEST..."}
+    restituisce la risposta 201 di Quasar: certificati e utente e password MQTT
+    """
+    return _call(request, 'POST', '/v1/devices', device).json()
 
 
 def list_devices(request) -> list:

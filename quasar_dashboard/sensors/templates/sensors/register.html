@@ -1,0 +1,10 @@
+{% extends "horizon/common/_modal_form.html" %}
+{# la finestra del form: campi a sinistra (da Horizon), aiuto a destra #}
+
+{% block modal-body-right %}
+  <p>Register a device you own. Generate the private key and the CSR on the device side, then paste the CSR here:</p>
+  <p><pre>openssl ecparam -name prime256v1 -genkey -noout -out esp32-aula3.key
+openssl req -new -key esp32-aula3.key -subj "/CN=esp32-aula3" -out esp32-aula3.csr</pre></p>
+  <p>The CN must be the sensor name.</p>
+  <p>The private key never leaves your machine. After registering you get the device certificate, the CA certificate and the MQTT credentials to read the data.</p>
+{% endblock %}
