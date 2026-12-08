@@ -32,9 +32,16 @@ class IndexView(tables.DataTableView):
         """
         try:
             # GET /v1/devices con il token dell'utente collegato
-            return api.list_devices(self.request)
+            devices = api.list_devices(self.request)
         except requests.RequestException:
             # Quasar non risponde o risponde con un errore: avviso rosso in
             # cima alla pagina e tabella vuota
             messages.error(self.request, "Unable to retrieve sensors.")
             return []
+
+        # sui dispositivi del progetto collegato lo stato diventa owner:
+        # il proprietario non chiede l'accesso ai suoi
+        for device in devices:
+            if device['project_id'] == self.request.user.project_id:
+                device['status'] = 'owner'
+        return devices
