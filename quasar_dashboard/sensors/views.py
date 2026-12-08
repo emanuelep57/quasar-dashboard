@@ -1,7 +1,13 @@
 """Le pagine del pannello "Sensors"."""
 
+
+import requests
+
+# messages: i riquadri di avviso in cima alla pagina di Horizon
+from horizon import messages
 from horizon import tables
 
+from quasar_dashboard import api
 # importato come sensors_tables perche' tables e' gia' il modulo di Horizon
 from quasar_dashboard.sensors import tables as sensors_tables
 
@@ -24,4 +30,11 @@ class IndexView(tables.DataTableView):
 
         DataTableView la chiama quando costruisce la pagina.
         """
-        return []
+        try:
+            # GET /v1/devices con il token dell'utente collegato
+            return api.list_devices(self.request)
+        except requests.RequestException:
+            # Quasar non risponde o risponde con un errore: avviso rosso in
+            # cima alla pagina e tabella vuota
+            messages.error(self.request, "Unable to retrieve sensors.")
+            return []

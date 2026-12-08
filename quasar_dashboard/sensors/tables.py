@@ -19,6 +19,14 @@ class SensorsTable(tables.DataTable):
     # lo stato del progetto collegato: none, requested, approved o in_use
     status = tables.Column('status', verbose_name="Status")
 
+    def get_object_id(self, device: dict) -> str:
+        """L'id di una riga: l'id del dispositivo.
+
+        device: un dispositivo, es. {"id": "3add...", "name": "esp32-aula3", ...}
+        """
+        # Horizon lo cercherebbe come device.id, ma i nostri dati sono dizionari
+        return device['id']
+
     # impostazioni della tabella, lette da DataTable
     class Meta:
         # nome interno della tabella
