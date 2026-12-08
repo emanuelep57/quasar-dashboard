@@ -1,0 +1,10 @@
+# quasar-dashboard - impostazioni del plugin DevStack.
+
+# nome del plugin
+define_plugin quasar-dashboard
+
+# la cartella dove si trova il codice del pannello
+QUASAR_DASHBOARD_DIR=${QUASAR_DASHBOARD_DIR:-$DEST/quasar-dashboard}
+
+# il file che registra il pannello in Horizon
+QUASAR_DASHBOARD_ENABLED=_1095_project_sensors_panel.py

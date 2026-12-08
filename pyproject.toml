@@ -1,0 +1,16 @@
+# il pacchetto viene costruito con pbr, come quasar e i progetti OpenStack
+[build-system]
+requires = ["pbr>=7.1.0"]
+build-backend = "pbr.build"
+
+[project]
+name = "quasar-dashboard"
+description = "Pannello di Horizon per Quasar"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+# versione dai tag git
+dynamic = ["version"]
+
+# include la cartella quasar_dashboard/ e le sue sottocartelle
+[tool.setuptools.packages.find]
+include = ["quasar_dashboard*"]
