@@ -39,6 +39,17 @@ def request_access(request, device_id: str):
     _call(request, 'POST', '/v1/devices/%s/access' % device_id)
 
 
+def allocate(request, device_id: str) -> dict:
+    """Il progetto collegato inizia a usare il dispositivo (occupa un posto).
+
+    device_id: l'id del dispositivo
+    restituisce la risposta 201 di Quasar, es. {"device_id": ...,
+    "project_id": ..., "mqtt_username": ..., "mqtt_password": ...}
+    """
+    return _call(request, 'POST',
+                 '/v1/devices/%s/allocation' % device_id).json()
+
+
 def release(request, device_id: str):
     """Il progetto collegato rilascia il dispositivo che sta usando.
 

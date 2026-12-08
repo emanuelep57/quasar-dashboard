@@ -8,9 +8,12 @@ from django.urls import re_path
 
 from quasar_dashboard.sensors import views
 
-# elenco di regole "indirizzo -> vista": Horizon cerca proprio questo nome
+# elenco di regole "indirizzo -> vista"
 urlpatterns = [
     # ^$ = testo vuoto
     # quindi e' la pagina principale del pannello, la tabella.
     re_path(r'^$', views.IndexView.as_view(), name='index'),
+    # la pagina con utente e password MQTT, dopo Allocate
+    re_path(r'^credentials/$', views.CredentialsView.as_view(),
+            name='credentials'),
 ]

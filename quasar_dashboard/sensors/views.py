@@ -1,11 +1,11 @@
 """Le pagine del pannello "Sensors"."""
 
-
+from django import shortcuts
 import requests
-
-# messages: i riquadri di avviso in cima alla pagina di Horizon
 from horizon import messages
 from horizon import tables
+# views: le pagine di Horizon con menu e intestazione
+from horizon import views
 
 from quasar_dashboard import api
 # importato come sensors_tables perche' tables e' gia' il modulo di Horizon
@@ -45,3 +45,29 @@ class IndexView(tables.DataTableView):
             if device['project_id'] == self.request.user.project_id:
                 device['status'] = 'owner'
         return devices
+
+
+class CredentialsView(views.HorizonTemplateView):
+    """
+    La pagina con utente e password MQTT, mostrata una volta sola.
+
+    i dati li salva nella sessione il pulsante Allocate
+    """
+
+    # il file HTML della pagina, in templates/sensors/
+    template_name = 'project/sensors/credentials.html'
+    # titolo in cima alla pagina e nella scheda del browser
+    page_title = "MQTT credentials"
+
+    def get(self, request, *args, **kwargs):
+        """Django la chiama quando il browser apre la pagina."""
+        # pop legge e cancella: ricaricando la pagina non ci sono piu'
+        credentials = request.session.pop('quasar_credentials', None)
+        if credentials is None:
+            # niente da mostrare (Allocate fallito o pagina ricaricata):
+            # si torna alla tabella
+            return shortcuts.redirect('horizon:project:sensors:index')
+        # render_to_response: passa i valori al template HTML
+        # get_context_data: i valori che il template puo' usare 
+        return self.render_to_response(
+            self.get_context_data(credentials=credentials, **kwargs))
