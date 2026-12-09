@@ -61,8 +61,8 @@ class Allocate(tables.BatchAction):
         # la risposta non ha il nome del dispositivo, che serve alla pagina per
         # il topic quasar/<nome>/#: lo si prende dalla riga della tabella.
         credentials['name'] = self.table.get_object_by_id(device_id)['name']
-        # salvata nella sessione (sul server): la pagina credenziali la legge
-        # una volta sola e poi la cancella
+        # salvata nella sessione: la leggono la pagina credenziali e i
+        # pulsanti Download
         request.session['quasar_credentials'] = credentials
 
 

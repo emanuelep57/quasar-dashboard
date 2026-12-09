@@ -1,7 +1,10 @@
 """Le pagine del pannello "Sensors"."""
 
+from django import http
 from django import shortcuts
 from django.urls import reverse_lazy
+# Content-Disposition: attachment = il browser salva il file invece di mostrarlo
+from django.utils.http import content_disposition_header
 import requests
 from horizon import forms
 from horizon import messages
@@ -52,9 +55,11 @@ class IndexView(tables.DataTableView):
 
 class CredentialsView(views.HorizonTemplateView):
     """
-    La pagina con utente e password MQTT, mostrata una volta sola.
+    La pagina con utente e password MQTT e, dopo Register, i certificati.
 
-    i dati li salva nella sessione il pulsante Allocate
+    i dati li salvano nella sessione Allocate e Register: restano li' finche'
+    un'altra registrazione o allocazione non li sostituisce o l'utente esce,
+    cosi' i pulsanti Download possono leggerli (come le Application Credentials)
     """
 
     # il file HTML della pagina, in templates/sensors/
@@ -64,16 +69,44 @@ class CredentialsView(views.HorizonTemplateView):
 
     def get(self, request, *args, **kwargs):
         """Django la chiama quando il browser apre la pagina."""
-        # pop legge e cancella: ricaricando la pagina non ci sono piu'
-        credentials = request.session.pop('quasar_credentials', None)
+        credentials = request.session.get('quasar_credentials')
         if credentials is None:
-            # niente da mostrare (Allocate fallito o pagina ricaricata):
+            # niente da mostrare (Allocate fallito o sessione nuova):
             # si torna alla tabella
             return shortcuts.redirect('horizon:project:sensors:index')
         # render_to_response: passa i valori al template HTML
         # get_context_data: i valori che il template puo' usare 
         return self.render_to_response(
             self.get_context_data(credentials=credentials, **kwargs))
+
+
+def download(request, kind: str):
+    """Un file delle credenziali appena mostrate, da salvare sul computer.
+
+    come download_rc_file delle Application Credentials di Horizon: i dati
+    vengono dalla sessione, la risposta e' un allegato di testo.
+    kind: certificate (certificato del dispositivo), ca (certificato della CA)
+    o mqtt (utente e password per leggere i dati)
+    """
+    credentials = request.session.get('quasar_credentials')
+    if credentials is None:
+        raise http.Http404
+    name = credentials['name']
+    if kind == 'mqtt':
+        filename = name + '-mqtt.txt'
+        content = ("username: %s\npassword: %s\nport: 8884 (TLS)\n"
+                   "topic: quasar/%s/#\n" % (credentials['mqtt_username'],
+                                             credentials['mqtt_password'], name))
+    # i certificati ci sono solo dopo Register, non dopo Allocate
+    elif kind == 'certificate' and 'certificate' in credentials:
+        filename, content = name + '.crt', credentials['certificate']
+    elif kind == 'ca' and 'ca_certificate' in credentials:
+        filename, content = 'ca.crt', credentials['ca_certificate']
+    else:
+        raise http.Http404
+    response = http.HttpResponse(content, content_type='text/plain')
+    response['Content-Disposition'] = content_disposition_header(True, filename)
+    return response
 
 
 class RegisterView(forms.ModalFormView):

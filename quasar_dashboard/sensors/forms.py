@@ -36,6 +36,6 @@ class RegisterSensor(forms.SelfHandlingForm):
             # errore mostrato in cima al form
             self.api_error("Unable to register sensor: %s" % reason)
             return False
-        # come per Allocate: la pagina credenziali la mostra una volta sola
+        # come per Allocate: la leggono la pagina credenziali e i pulsanti Download
         request.session['quasar_credentials'] = credentials
         return True

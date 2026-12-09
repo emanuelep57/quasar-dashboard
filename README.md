@@ -5,7 +5,7 @@ Horizon panel for [Quasar](https://github.com/emanuelep57/quasar): the "Sensors"
 From the panel a project can:
 
 - see all the sensors, with its own status on each one
-- register a sensor (paste the CSR generated on the device) and get its certificate and MQTT credentials
+- register a sensor (paste the CSR generated on the device) and download its certificate, the CA certificate and the MQTT credentials
 - request access to another project's sensor, allocate it (and get MQTT credentials) and release it
 - on its own sensors: approve or remove access requests, delete the sensor
 
