@@ -97,7 +97,7 @@ def download(request, kind: str):
         content = ("username: %s\npassword: %s\nport: 8884 (TLS)\n"
                    "topic: quasar/%s/#\n" % (credentials['mqtt_username'],
                                              credentials['mqtt_password'], name))
-    # i certificati ci sono solo dopo Register, non dopo Allocate
+    # il certificato del dispositivo c'e' solo dopo Register, la CA anche dopo Allocate
     elif kind == 'certificate' and 'certificate' in credentials:
         filename, content = name + '.crt', credentials['certificate']
     elif kind == 'ca' and 'ca_certificate' in credentials:
