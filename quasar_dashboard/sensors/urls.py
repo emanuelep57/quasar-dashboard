@@ -18,8 +18,8 @@ urlpatterns = [
     # la pagina con utente e password MQTT, dopo Allocate
     re_path(r'^credentials/$', views.CredentialsView.as_view(),
             name='credentials'),
-    # i file delle credenziali: certificate, ca o mqtt
-    re_path(r'^credentials/(?P<kind>certificate|ca|mqtt)/$', views.download,
+    # i file delle credenziali: certificate, ca, mqtt o tailscale (auth key)
+    re_path(r'^credentials/(?P<kind>certificate|ca|mqtt|tailscale)/$', views.download,
             name='download'),
     # la pagina delle richieste di un dispositivo
     re_path(r'^(?P<device_id>[^/]+)/$', views.DetailView.as_view(),

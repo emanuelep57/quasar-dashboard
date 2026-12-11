@@ -15,12 +15,21 @@ class RegisterSensor(forms.SelfHandlingForm):
 
     # un campo per ogni chiave del corpo JSON, label = testo sopra il campo
     name = forms.CharField(label="Name")
-    type = forms.CharField(label="Type", help_text="e.g. DHT11")
+    # i sensori della scheda, separati da virgole: ognuno pubblica su quasar/<nome>/<tipo>
+    types = forms.CharField(label="Sensors", help_text="comma separated, e.g. DHT11, PIR")
     location = forms.CharField(label="Location", help_text="e.g. aula3")
     # capacity = quanti progetti possono usarlo insieme
     capacity = forms.IntegerField(label="Capacity", min_value=1, initial=1)
     # Textarea = riquadro su piu' righe, per incollare il file .csr
     csr = forms.CharField(label="CSR", widget=forms.Textarea())
+
+    def clean_types(self) -> list:
+        """Da "DHT11, PIR" alla lista ["DHT11", "PIR"] che vuole Quasar.
+
+        Django chiama clean_<campo> dopo i controlli del campo; quello che
+        restituisce finisce in data["types"]
+        """
+        return [t.strip() for t in self.cleaned_data['types'].split(',') if t.strip()]
 
     def handle(self, request, data: dict) -> bool:
         """Il clic su Register: POST /v1/devices.

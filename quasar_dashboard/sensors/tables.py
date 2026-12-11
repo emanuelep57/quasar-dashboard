@@ -147,6 +147,9 @@ class SensorsTable(tables.DataTable):
     # verbose_name e' l'intestazione scritta sopra la colonna
     # sui propri dispositivi il nome porta alla pagina delle richieste di accesso
     name = tables.Column('name', verbose_name="Name", link=detail_link)
+    # i sensori della scheda, letti da Quasar (trait di Placement): ["dht11", "pir"] -> "dht11, pir"
+    types = tables.Column(lambda device: ", ".join(device['types']),
+                          verbose_name="Sensors")
     # il progetto proprietario del dispositivo
     project_id = tables.Column('project_id', verbose_name="Owner")
     # lo stato del progetto collegato: owner, none, requested, approved o in_use

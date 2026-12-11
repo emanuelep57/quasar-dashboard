@@ -86,7 +86,8 @@ def download(request, kind: str):
     come download_rc_file delle Application Credentials di Horizon: i dati
     vengono dalla sessione, la risposta e' un allegato di testo.
     kind: certificate (certificato del dispositivo), ca (certificato della CA)
-    o mqtt (utente e password per leggere i dati)
+    o mqtt (utente e password per leggere i dati),
+    tailscale (auth key con cui la scheda entra nella tailnet)
     """
     credentials = request.session.get('quasar_credentials')
     if credentials is None:
@@ -102,6 +103,8 @@ def download(request, kind: str):
         filename, content = name + '.crt', credentials['certificate']
     elif kind == 'ca' and 'ca_certificate' in credentials:
         filename, content = 'ca.crt', credentials['ca_certificate']
+    elif kind == 'tailscale' and 'tailscale_auth_key' in credentials:
+        filename, content = 'tailscale.key', credentials['tailscale_auth_key']
     else:
         raise http.Http404
     response = http.HttpResponse(content, content_type='text/plain')

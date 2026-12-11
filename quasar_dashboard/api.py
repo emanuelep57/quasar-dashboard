@@ -29,7 +29,7 @@ def _call(request, method: str, path: str, body: dict = None) -> requests.Respon
 def register_device(request, device: dict) -> dict:
     """Il progetto collegato registra un dispositivo e ne diventa proprietario.
 
-    device: i campi del form, es. {"name": "esp32-aula3", "type": "DHT11",
+    device: i campi del form, es. {"name": "esp32-aula3", "types": ["DHT11", "PIR"],
     "location": "aula3", "capacity": 2, "csr": "-----BEGIN CERTIFICATE REQUEST..."}
     restituisce la risposta 201 di Quasar: certificati e utente e password MQTT
     """
