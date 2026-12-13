@@ -1,19 +1,19 @@
 # quasar-dashboard
 
-Horizon panel for [Quasar](https://github.com/emanuelep57/quasar): the "Sensors" panel in the Project section.
+Pannello di Horizon per [Quasar](https://github.com/emanuelep57/quasar): aggiunge la voce **Sensors** nella sezione Project.
 
-From the panel a project can:
+Dal pannello un progetto può:
 
-- see all the sensors, with its own status on each one
-- register a sensor (paste the CSR generated on the device) and download its certificate, the CA certificate and the MQTT credentials
-- request access to another project's sensor, allocate it (and get MQTT credentials) and release it
-- on its own sensors: approve or remove access requests, delete the sensor
+- vedere tutte le schede registrate, con i loro sensori e il proprio stato su ognuna;
+- registrare una scheda (nome, sensori, posizione, capacità e la CSR generata per la scheda) e scaricare il certificato firmato, il certificato della CA, le credenziali MQTT e la auth key Tailscale;
+- chiedere l'accesso alla scheda di un altro progetto, allocarla per ricevere le credenziali MQTT e rilasciarla;
+- sulle proprie schede: approvare o rifiutare le richieste di accesso e cancellare la scheda.
 
-The panel has no logic of its own: every action calls the Quasar API with the token of the user logged in to Horizon. It appears only if a service of type `sensor` is in the Keystone catalog.
+Ogni azione del pannello corrisponde a una chiamata all'API di Quasar, fatta con il token dell'utente collegato a Horizon: è Quasar a controllare i permessi e a fare il lavoro. Il pannello compare solo se nel catalogo di Keystone c'è un servizio di tipo `sensor`.
 
-## Install with DevStack
+## Installazione con DevStack
 
-Add both plugins to `local.conf`, Quasar first:
+Nel `local.conf` vanno abilitati entrambi i plugin, prima Quasar:
 
 ```
 [[local|localrc]]
@@ -21,4 +21,4 @@ enable_plugin quasar https://github.com/emanuelep57/quasar
 enable_plugin quasar-dashboard https://github.com/emanuelep57/quasar-dashboard
 ```
 
-then run `stack.sh`.
+poi si lancia `stack.sh`.
